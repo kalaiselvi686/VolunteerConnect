@@ -77,6 +77,8 @@ Local development keeps `localhost`, `127.0.0.1`, and Django's `testserver` allo
 
 On Render, configure a private `DJANGO_SECRET_KEY` and set `DJANGO_DEBUG=False`. Render is forced to run with debug disabled even if `DJANGO_DEBUG=True` is accidentally set. Production startup fails explicitly if the secret key is missing rather than using the local development key. Render HTTPS proxy awareness, secure session/CSRF cookies, HTTPS redirects, and HSTS are enabled when Render environment variables are detected. HSTS subdomain inclusion and preload are intentionally not enabled for the assigned Render hostname; enable them only after confirming every affected subdomain is HTTPS-only. Do not commit `.env`, database files, production credentials, or user data. Use a production-ready database/server for deployment; SQLite is for this single-instance mini project, not a high-traffic distributed scheduler.
 
+Static assets are served by WhiteNoise using Django's compressed manifest storage. In Render, set the build command to `pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate`, and use `gunicorn config.wsgi:application` as the start command. Run `collectstatic` on every deploy that changes static assets.
+
 ## Tests and verification
 
 The automated tests cover authentication, role permissions, registration role safety, event/volunteer creation, assignment request flow, duplicate and overlapping shifts, capacity, audit transitions and failures, polling output, CSRF rejection, zone scoping, and two simultaneous requests for one slot.
