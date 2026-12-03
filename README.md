@@ -73,7 +73,9 @@ The development server can be stopped with **Ctrl+C**. For a clean database duri
 
 ## Configuration and deployment notes
 
-The default settings are for local development. Before deployment, set `DJANGO_SECRET_KEY` to a private random value, `DJANGO_DEBUG=False`, and configure `DJANGO_ALLOWED_HOSTS`. Do not commit `.env`, database files, production credentials, or user data. Configure HTTPS/security settings and use a production-ready database/server for deployment. SQLite is the assigned local database; its write serialization is suitable for this single-instance mini project, not a high-traffic distributed scheduler.
+Local development keeps `localhost`, `127.0.0.1`, and Django's `testserver` allowed. The Render domain `volunteerconnect-eb5x.onrender.com` is also allowed, and its HTTPS origin is trusted for CSRF. Additional hosts and origins can be supplied as comma-separated `DJANGO_ALLOWED_HOSTS` and `DJANGO_CSRF_TRUSTED_ORIGINS` values. Render's `RENDER_EXTERNAL_HOSTNAME` is added automatically when available.
+
+On Render, configure a private `DJANGO_SECRET_KEY` and set `DJANGO_DEBUG=False`. Render is forced to run with debug disabled even if `DJANGO_DEBUG=True` is accidentally set. Production startup fails explicitly if the secret key is missing rather than using the local development key. Render HTTPS proxy awareness, secure session/CSRF cookies, HTTPS redirects, and HSTS are enabled when Render environment variables are detected. HSTS subdomain inclusion and preload are intentionally not enabled for the assigned Render hostname; enable them only after confirming every affected subdomain is HTTPS-only. Do not commit `.env`, database files, production credentials, or user data. Use a production-ready database/server for deployment; SQLite is for this single-instance mini project, not a high-traffic distributed scheduler.
 
 ## Tests and verification
 

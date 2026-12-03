@@ -11,6 +11,8 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
 from pathlib import Path
+import os
+from django.core.exceptions import ImproperlyConfigured
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -19,17 +21,41 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
-import os
-
-SECRET_KEY = os.environ.get(
-    "DJANGO_SECRET_KEY",
-    "django-insecure-volunteerconnect-development-key-change-before-deploying",
+IS_RENDER = any(
+    os.environ.get(name)
+    for name in ("RENDER", "RENDER_EXTERNAL_HOSTNAME", "RENDER_EXTERNAL_URL")
 )
+DEBUG_REQUESTED = os.environ.get("DJANGO_DEBUG", "true").strip().lower() in {"1", "true", "yes"}
+DEBUG = DEBUG_REQUESTED and not IS_RENDER
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.environ.get("DJANGO_DEBUG", "true").lower() in {"1", "true", "yes"}
+SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY")
+if not SECRET_KEY:
+    if not DEBUG:
+        raise ImproperlyConfigured("Set DJANGO_SECRET_KEY to a private value in production.")
+    SECRET_KEY = "django-insecure-volunteerconnect-development-key-change-before-deploying"
 
-ALLOWED_HOSTS = os.environ.get("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1,testserver").split(",")
+
+def _csv_environment_values(name):
+    return [value.strip() for value in os.environ.get(name, "").split(",") if value.strip()]
+
+
+RENDER_HOST = os.environ.get("RENDER_EXTERNAL_HOSTNAME", "").strip()
+ALLOWED_HOSTS = list(dict.fromkeys(
+    ["localhost", "127.0.0.1", "testserver", "volunteerconnect-eb5x.onrender.com"]
+    + _csv_environment_values("DJANGO_ALLOWED_HOSTS")
+    + ([RENDER_HOST] if RENDER_HOST else [])
+))
+CSRF_TRUSTED_ORIGINS = list(dict.fromkeys(
+    ["https://volunteerconnect-eb5x.onrender.com"]
+    + [origin.rstrip("/") for origin in _csv_environment_values("DJANGO_CSRF_TRUSTED_ORIGINS")]
+    + ([f"https://{RENDER_HOST}"] if RENDER_HOST else [])
+))
+
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+SECURE_SSL_REDIRECT = IS_RENDER
+SESSION_COOKIE_SECURE = IS_RENDER
+CSRF_COOKIE_SECURE = IS_RENDER
+SECURE_HSTS_SECONDS = 31536000 if IS_RENDER else 0
 
 
 # Application definition
