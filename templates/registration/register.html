@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Create account · VolunteerConnect{% endblock %}
+{% block auth_content %}
+<section class="auth-card">
+  <span class="eyebrow">JOIN YOUR COMMUNITY</span><h1>Create a volunteer account</h1>
+  <p class="muted">Sign up to discover events and request open shifts.</p>
+  <form method="post" class="form-stack">{% csrf_token %}
+    {% for field in form %}<div class="form-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<small class="help-text">{{ field.help_text|safe }}</small>{% endif %}{% if field.errors %}<div class="field-errors">{{ field.errors }}</div>{% endif %}</div>{% endfor %}
+    <button class="button button-primary button-wide" type="submit">Create account <span>→</span></button>
+  </form>
+  <p class="auth-switch">Already registered? <a href="{% url 'login' %}">Sign in</a></p>
+</section>
+{% endblock %}

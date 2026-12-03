@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Assignments · VolunteerConnect{% endblock %}
+{% block page_heading %}Assignments{% endblock %}
+{% block content %}
+<div class="page-heading-row"><div><span class="eyebrow">WHO’S SHOWING UP</span><h1>Assignments</h1><p class="muted">Track requests, approvals, and shift coverage.</p></div></div>
+<section class="panel">
+  <div class="panel-heading"><div><h2>Assignment register <span class="count-pill">{{ assignments|length }}</span></h2></div></div>
+  <div class="table-wrap"><table><thead><tr><th>VOLUNTEER</th><th>SHIFT</th><th>EVENT</th><th>REQUESTED</th><th>STATUS</th><th>ACTION</th></tr></thead><tbody>
+  {% for assignment in assignments %}<tr><td><strong>{{ assignment.volunteer.get_full_name|default:assignment.volunteer.username }}</strong><small class="cell-subtitle">{{ assignment.volunteer.email }}</small></td><td>{{ assignment.shift.title }}<small class="cell-subtitle">{{ assignment.shift.starts_at|date:"M j, g:i A" }}</small></td><td>{{ assignment.shift.event.name }}</td><td>{{ assignment.requested_at|date:"M j, g:i A" }}</td><td><span class="status-badge status-{{ assignment.status|lower }}">{{ assignment.get_status_display }}</span></td><td class="actions-cell">
+    {% if can_review and assignment.status == 'PENDING' %}<form method="post" action="{% url 'assignment-action' assignment.pk 'approve' %}" class="inline-form">{% csrf_token %}<button class="text-link" type="submit">Approve</button></form><form method="post" action="{% url 'assignment-action' assignment.pk 'reject' %}" class="inline-form">{% csrf_token %}<button class="text-danger" type="submit">Reject</button></form>
+    {% elif assignment.status == 'PENDING' or assignment.status == 'APPROVED' and assignment.volunteer_id == request.user.pk %}<form method="post" action="{% url 'assignment-action' assignment.pk 'withdraw' %}" class="inline-form">{% csrf_token %}<button class="text-danger" type="submit" data-confirm="Withdraw from this shift?">Withdraw</button></form>{% else %}<span class="muted">—</span>{% endif %}
+  </td></tr>{% empty %}<tr><td colspan="6" class="table-empty">No assignments yet. Find a shift to get started.</td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
+{% endblock %}

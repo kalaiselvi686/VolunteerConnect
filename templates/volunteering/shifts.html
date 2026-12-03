@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Shifts · VolunteerConnect{% endblock %}
+{% block page_heading %}Shifts{% endblock %}
+{% block content %}
+<div class="page-heading-row"><div><span class="eyebrow">FIND YOUR MOMENT</span><h1>Shifts</h1><p class="muted">Find a role that fits your time and make a real difference.</p></div>{% if can_manage %}<a class="button button-primary" href="{% url 'shift-create' %}">＋ Create shift</a>{% endif %}</div>
+<section class="panel">
+  <div class="panel-heading"><div><h2>Available and scheduled <span class="count-pill">{{ shifts|length }}</span></h2></div></div>
+  <div class="table-wrap"><table><thead><tr><th>SHIFT</th><th>EVENT</th><th>WHEN</th><th>CAPACITY</th><th>VACANCIES</th><th>ACTION</th></tr></thead><tbody>
+  {% for shift in shifts %}<tr><td><strong>{{ shift.title }}</strong><small class="cell-subtitle">{{ shift.instructions|default:"Volunteer with the event team" }}</small></td><td>{{ shift.event.name }}<small class="cell-subtitle">{{ shift.event.location }}</small></td><td>{{ shift.starts_at|date:"M j, Y" }}<small class="cell-subtitle">{{ shift.starts_at|date:"g:i A" }} – {{ shift.ends_at|date:"g:i A" }}</small></td><td>{{ shift.filled_positions }} / {{ shift.capacity }}</td><td><span class="vacancy-number {% if not shift.vacancies %}full{% endif %}">{{ shift.vacancies }}</span></td><td>
+    {% if can_manage %}<a class="text-link" href="{% url 'shift-edit' shift.pk %}">Edit</a>{% endif %}
+    {% if shift.vacancies %}<form method="post" action="{% url 'assignment-request' %}" class="request-form">{% csrf_token %}<input type="hidden" name="shift" value="{{ shift.pk }}">{% if request.user.role != 'VOLUNTEER' %}<select name="volunteer" required aria-label="Select volunteer"><option value="">Select volunteer</option>{% for volunteer in request_form.volunteer.field.queryset %}<option value="{{ volunteer.pk }}">{{ volunteer.get_full_name|default:volunteer.username }}</option>{% endfor %}</select>{% endif %}<button class="button button-small button-outline" type="submit">{% if can_manage %}Assign{% else %}Request spot{% endif %}</button></form>{% else %}<span class="status-badge status-full">Full</span>{% endif %}
+  </td></tr>{% empty %}<tr><td colspan="6" class="table-empty">No shifts are scheduled yet.</td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Sign in · VolunteerConnect{% endblock %}
+{% block auth_content %}
+<section class="auth-card">
+  <span class="eyebrow">WELCOME BACK</span><h1>Sign in to your account</h1>
+  <p class="muted">Plan a shift, support your team, and make a difference.</p>
+  <form method="post" class="form-stack">{% csrf_token %}
+    {% if form.non_field_errors %}<div class="field-errors">{{ form.non_field_errors }}</div>{% endif %}
+    {% for field in form %}<div class="form-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.errors %}<div class="field-errors">{{ field.errors }}</div>{% endif %}</div>{% endfor %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <button class="button button-primary button-wide" type="submit">Sign in <span>→</span></button>
+  </form>
+  <p class="auth-switch">New to VolunteerConnect? <a href="{% url 'register' %}">Create an account</a></p>
+</section>
+<p class="auth-footnote">Secure access · Your volunteer community starts here</p>
+{% endblock %}

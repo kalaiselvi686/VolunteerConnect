@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Audit history · VolunteerConnect{% endblock %}
+{% block page_heading %}Audit history{% endblock %}
+{% block content %}
+<div class="page-heading-row"><div><span class="eyebrow">ACCOUNTABILITY BY DESIGN</span><h1>Audit history</h1><p class="muted">A time-ordered record of assignment changes and their outcomes.</p></div></div>
+<section class="panel">
+  <div class="panel-heading"><div><h2>Recent activity <span class="count-pill">Latest 200</span></h2></div></div>
+  <div class="table-wrap"><table><thead><tr><th>WHEN</th><th>WHO</th><th>ACTION</th><th>ASSIGNMENT / SHIFT</th><th>RESULT</th><th>STATE CHANGE</th></tr></thead><tbody>
+  {% for log in logs %}<tr><td>{{ log.created_at|date:"M j, Y" }}<small class="cell-subtitle">{{ log.created_at|date:"g:i:s A" }}</small></td><td>{{ log.actor.get_full_name|default:log.actor.username|default:"System" }}</td><td><span class="zone-tag">{{ log.action|cut:"_"|title }}</span></td><td>{% if log.assignment %}{{ log.assignment.volunteer.get_full_name|default:log.assignment.volunteer.username }}{% endif %}{% if log.shift %}<small class="cell-subtitle">{{ log.shift.title }} · {{ log.shift.event.name }}</small>{% endif %}</td><td>{{ log.result }}</td><td><small>{{ log.old_state.status|default:"—" }} → {{ log.new_state.status|default:"—" }}</small></td></tr>
+  {% empty %}<tr><td colspan="6" class="table-empty">No actions have been recorded yet.</td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
+{% endblock %}

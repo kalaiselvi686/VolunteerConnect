@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · VolunteerConnect{% endblock %}
+{% block page_heading %}Dashboard{% endblock %}
+{% block content %}
+<div class="welcome-row">
+  <div><span class="eyebrow">{{ now|date:"l, F j"|upper|default:"YOUR COMMUNITY, IN MOTION" }}</span><h1>Hello, {{ request.user.first_name|default:request.user.username }} <span class="wave">✦</span></h1><p class="muted">Here’s what’s happening with your volunteer community.</p></div>
+  {% if can_manage %}<a class="button button-primary" href="{% url 'event-create' %}"><span>＋</span> Create event</a>{% else %}<a class="button button-primary" href="{% url 'shifts' %}">Explore shifts <span>→</span></a>{% endif %}
+</div>
+<div class="stats-grid" id="dashboard-stats" data-endpoint="{% url 'dashboard-data' %}">
+  <article class="stat-card"><div class="stat-top"><span class="stat-icon lilac">▦</span><span class="stat-label">UPCOMING SHIFTS</span></div><strong id="stat-upcoming">—</strong><small>Shifts still to come</small></article>
+  <article class="stat-card"><div class="stat-top"><span class="stat-icon mint">◌</span><span class="stat-label">OPEN POSITIONS</span></div><strong id="stat-open">—</strong><small>Ready for a helping hand</small></article>
+  <article class="stat-card"><div class="stat-top"><span class="stat-icon peach">✓</span><span class="stat-label">YOUR ACTIVE ASSIGNMENTS</span></div><strong id="stat-active">—</strong><small>Pending and approved</small></article>
+  {% if can_manage %}<article class="stat-card"><div class="stat-top"><span class="stat-icon blue">◷</span><span class="stat-label">PENDING APPROVALS</span></div><strong id="stat-pending">—</strong><small>Requests to review</small></article>{% endif %}
+</div>
+<div class="live-line"><span class="live-indicator" id="connection-dot"></span><span id="connection-status">Connecting to live updates…</span><span class="live-time">Last successful update: <strong id="last-updated">—</strong></span></div>
+<div class="content-grid">
+  <section class="panel panel-wide">
+    <div class="panel-heading"><div><span class="eyebrow">DON’T MISS A MOMENT</span><h2>Upcoming shifts</h2></div><a class="text-link" href="{% url 'shifts' %}">View all shifts <span>→</span></a></div>
+    <div class="shift-list">
+      {% for shift in shifts %}
+      <div class="shift-row"><div class="date-block"><strong>{{ shift.starts_at|date:"d" }}</strong><span>{{ shift.starts_at|date:"M"|upper }}</span></div><div class="shift-info"><strong>{{ shift.title }}</strong><span>{{ shift.event.name }} · {{ shift.event.location }}</span><small>{{ shift.starts_at|date:"D, M j · g:i A" }}</small></div><div class="shift-open"><strong>{{ shift.vacancies }}</strong><small>open</small></div></div>
+      {% empty %}<div class="empty-state"><span>✦</span><strong>No upcoming shifts yet</strong><p>New opportunities will show up here.</p><a href="{% url 'shifts' %}">Browse shifts</a></div>{% endfor %}
+    </div>
+  </section>
+  <section class="panel">
+    <div class="panel-heading"><div><span class="eyebrow">ON THE CALENDAR</span><h2>Upcoming events</h2></div><a class="text-link" href="{% url 'events' %}">All <span>→</span></a></div>
+    <div class="event-stack">
+      {% for event in events %}<article class="event-mini"><span class="event-mark">✳</span><div><strong>{{ event.name }}</strong><span>{{ event.start_at|date:"M j, Y" }} · {{ event.location }}</span><small>{{ event.zone.name }}</small></div></article>
+      {% empty %}<div class="empty-state compact"><strong>No events scheduled</strong><p>Check back soon for upcoming community events.</p></div>{% endfor %}
+    </div>
+  </section>
+</div>
+<section class="panel assignments-panel">
+  <div class="panel-heading"><div><span class="eyebrow">YOUR TEAM, YOUR IMPACT</span><h2>Recent assignments</h2></div><a class="text-link" href="{% url 'assignments' %}">View assignments <span>→</span></a></div>
+  <div class="table-wrap"><table><thead><tr><th>VOLUNTEER</th><th>SHIFT</th><th>EVENT</th><th>STATUS</th></tr></thead><tbody>
+  {% for assignment in assignments %}<tr><td>{{ assignment.volunteer.get_full_name|default:assignment.volunteer.username }}</td><td>{{ assignment.shift.title }}</td><td>{{ assignment.shift.event.name }}</td><td><span class="status-badge status-{{ assignment.status|lower }}">{{ assignment.get_status_display }}</span></td></tr>{% empty %}<tr><td class="table-empty" colspan="4">No assignments to show yet.</td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
+{% endblock %}
