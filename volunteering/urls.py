@@ -31,4 +31,6 @@ urlpatterns = [
     path("assignments/request/", views.assignment_request, name="assignment-request"),
     path("assignments/<int:pk>/<str:action>/", views.assignment_action, name="assignment-action"),
     path("audit/", views.audit_history, name="audit"),
+    path("roles/", views.role_management, name="role-management"),
+    path("roles/<int:pk>/edit/", views.user_role_edit, name="user-role-edit"),
 ]
